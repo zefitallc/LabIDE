@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' app:; script-src 'self' 'unsafe-inline' 'unsafe-eval' app:; style-src 'self' 'unsafe-inline' app:; img-src 'self' data: app:; font-src 'self' data: app:; worker-src 'self' app: blob:; connect-src 'self' app:;"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabIDE</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M7 5.5h12.5L25 11v15.5H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M19 5.5V11h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M11.5 16.5l3 3-3 3M16.5 22.5H21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>LabIDE</strong>
+          <span>C++ · C# · Java · MASM</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <label class="mode-wrap" title="Режим сборки">
+          <span class="mode-dot" id="modeDot"></span>
+          <select id="modeSelect" class="mode-select">
+            <option value="cpp">C++</option>
+            <option value="java">Java</option>
+            <option value="csharp">C#</option>
+            <option value="masm64">MASM · 64 бит</option>
+            <option value="masm32">MASM · 32 бит</option>
+            <option value="masm16">MASM · 16 бит (DOS)</option>
+          </select>
+        </label>
+
+        <button class="btn ghost" id="btnBuild" title="Только собрать (Ctrl+B)">
+          <svg viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-2.2 2.2-1.4-1.4-6.9 6.9-4-4 6.9-6.9-1.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4.5 19.5h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Собрать
+        </button>
+        <button class="btn primary" id="btnRun" title="Собрать и запустить (F5)">
+          <svg viewBox="0 0 24 24"><path d="M7 4.8v14.4l12-7.2z" fill="currentColor"/></svg>
+          Запустить
+        </button>
+        <button class="btn danger icon-only" id="btnStop" title="Остановить (Shift+F5)" disabled>
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>
+        </button>
+
+        <div class="toolbar-sep"></div>
+
+        <button class="btn ghost" id="btnTests" title="Лабораторные тесты">
+          <svg viewBox="0 0 24 24"><path d="M9 3.5h6M10 3.5v5.2L5.6 17a2.4 2.4 0 002.1 3.5h8.6a2.4 2.4 0 002.1-3.5L14 8.7V3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 15h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Тесты
+        </button>
+        <button class="btn ghost" id="btnDiagram" title="Блок-схема по коду (Ctrl+Shift+D)">
+          <svg viewBox="0 0 24 24"><rect x="8.5" y="2.8" width="7" height="4.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="17" width="7" height="4.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="14.5" y="17" width="7" height="4.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v4.2M12 11.2H6v5.8M12 11.2h6v5.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Схема
+        </button>
+        <button class="btn ghost" id="btnTools" title="Компиляторы и настройки">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Инструменты
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnHelp" title="Горячие клавиши (F1)">?</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <aside class="sidebar">
+        <div class="side-head">
+          <span>Проект</span>
+          <div class="side-actions">
+            <button class="icon-btn small" id="btnNewFile" title="Новый файл (Ctrl+N)">+</button>
+            <button class="icon-btn small" id="btnRefresh" title="Обновить дерево">⟳</button>
+          </div>
+        </div>
+        <button class="workspace-path" id="workspacePath" title="Сменить папку проекта"></button>
+        <div class="tree" id="fileTree"></div>
+        <div class="side-foot">
+          <button class="link-btn" id="btnOpenFolder">Открыть другую папку…</button>
+          <span class="mini-note">Файлы сохраняются в UTF-8</span>
+        </div>
+      </aside>
+
+      <section class="workarea">
+        <div class="tabbar" id="tabbar"></div>
+
+        <div class="editor-wrap" id="editorWrap">
+          <div id="editor"></div>
+          <div id="welcome" class="welcome">
+            <div class="welcome-inner">
+              <div class="welcome-logo">
+                <svg viewBox="0 0 32 32"><path d="M7 5.5h12.5L25 11v15.5H7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 5.5V11h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M11.5 16.5l3 3-3 3M16.5 22.5H21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <h1>Лабораторная среда</h1>
+              <p>Пишите, собирайте и запускайте программы на C++, C#, Java и MASM. Консоль интерактивная: вводите данные прямо в неё, как в терминале.</p>
+              <div class="welcome-actions">
+                <button class="btn primary" id="welcomeNew">＋ Новый файл</button>
+                <button class="btn ghost" id="welcomeOpen">Открыть файл</button>
+                <button class="btn ghost" id="welcomeFolder">Открыть папку</button>
+              </div>
+              <div class="welcome-grid">
+                <div class="welcome-card">
+                  <h3>1. Создайте файл</h3>
+                  <p>C++ <code>.cpp</code>, C# <code>.cs</code>, Java <code>.java</code>, MASM <code>.asm</code> — шаблон подставится сам.</p>
+                </div>
+                <div class="welcome-card">
+                  <h3>2. Нажмите «Запустить»</h3>
+                  <p><kbd>F5</kbd> — собрать и выполнить, <kbd>Ctrl</kbd>+<kbd>B</kbd> — только собрать.</p>
+                </div>
+                <div class="welcome-card">
+                  <h3>3. Проверьте тесты</h3>
+                  <p>Файл <code>*.tests.json</code> задаёт вход и ожидаемый вывод для автоматической проверки.</p>
+                </div>
+              </div>
+              <div class="welcome-tools" id="welcomeTools"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom" id="bottomPanel">
+          <div class="resize-handle" id="resizeHandle" title="Потяните, чтобы изменить высоту"></div>
+          <div class="bottom-tabs">
+            <button class="panel-tab active" data-panel="console">
+              Консоль <span class="live-dot" id="liveDot" hidden></span>
+            </button>
+            <button class="panel-tab" data-panel="problems">
+              Проблемы <span class="badge" id="problemCount">0</span>
+            </button>
+            <button class="panel-tab" data-panel="tests">
+              Тесты <span class="badge subtle" id="testsBadge">—</span>
+            </button>
+            <div class="grow"></div>
+            <div class="panel-actions">
+              <button class="icon-btn small" id="btnClearConsole" title="Очистить консоль">⌫</button>
+              <button class="icon-btn small" id="btnCopyConsole" title="Скопировать вывод">⧉</button>
+              <button class="icon-btn small" id="btnToggleConsole" title="Свернуть/развернуть панель">▾</button>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <div class="panel active" id="panel-console">
+              <div class="console-out" id="consoleOut" tabindex="0"></div>
+              <div class="console-input-row">
+                <span class="prompt">›</span>
+                <input
+                  id="consoleInput"
+                  type="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Ввод программы: наберите строку и нажмите Enter…"
+                  disabled
+                />
+                <button class="btn small ghost" id="btnSendInput" disabled>Отправить</button>
+                <button class="btn small ghost" id="btnEof" disabled title="Закрыть поток ввода (Ctrl+D)">EOF</button>
+              </div>
+            </div>
+
+            <div class="panel" id="panel-problems">
+              <div class="empty-state" id="problemsEmpty">Ошибок и предупреждений нет. Соберите программу, чтобы увидеть сообщения компилятора.</div>
+              <div class="problems-list" id="problemsList"></div>
+            </div>
+
+            <div class="panel" id="panel-tests">
+              <div class="tests-toolbar">
+                <button class="btn primary small" id="btnRunTests">▶ Запустить тесты</button>
+                <button class="btn ghost small" id="btnCreateTests">Создать файл тестов</button>
+                <button class="btn ghost small" id="btnOpenTests">Открыть JSON</button>
+                <div class="grow"></div>
+                <span class="tests-summary" id="testsSummary"></span>
+              </div>
+              <div class="tests-body">
+                <div class="tests-list" id="testsList">
+                  <div class="empty-state">Тесты не загружены. Выберите файл и нажмите «Создать файл тестов».</div>
+                </div>
+                <div class="test-details" id="testDetails">
+                  <div class="empty-state">Выберите тест, чтобы посмотреть вход, ожидаемый и фактический вывод.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span class="status-item tool" id="statusTool">Проверка инструментов…</span>
+      <span class="status-item" id="statusMode">C++</span>
+      <span class="status-item" id="statusBuild"></span>
+      <div class="grow"></div>
+      <button class="status-item linklike" id="statusTests" title="Открыть тесты">Тесты: —</button>
+      <span class="status-item" id="statusCursor">Стр 1, Кол 1</span>
+      <span class="status-item">UTF-8</span>
+      <span class="status-item">Пробелы: 4</span>
+    </footer>
+  </div>
+
+  <!-- Модальное окно: инструменты -->
+  <div class="modal-backdrop" id="toolsModal" hidden>
+    <div class="modal wide">
+      <div class="modal-head">
+        <div>
+          <h2>Инструменты и настройки</h2>
+          <p class="muted">Приложение само находит компиляторы. Можно указать пути вручную.</p>
+        </div>
+        <button class="icon-btn" data-close="toolsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tool-grid" id="toolGrid"></div>
+
+        <div class="settings-block">
+          <h3>Параметры сборки и запуска</h3>
+          <div class="settings-grid">
+            <label>
+              <span>Доп. флаги C++</span>
+              <input id="flagCpp" placeholder="например, -DDEBUG -std=c++20" />
+            </label>
+            <label>
+              <span>Доп. флаги Java</span>
+              <input id="flagJava" placeholder="например, -Xlint:all" />
+            </label>
+            <label>
+              <span>Доп. флаги C#</span>
+              <input id="flagCsharp" placeholder="например, /warn:4" />
+            </label>
+            <label>
+              <span>Доп. флаги MASM</span>
+              <input id="flagMasm" placeholder="например, -I C:\\masm\\include" />
+            </label>
+            <label>
+              <span>Библиотеки MASM (через пробел)</span>
+              <input id="masmLibs" placeholder="kernel32.dll user32.dll" />
+            </label>
+            <label>
+              <span>Точка входа MASM</span>
+              <input id="masmEntry" placeholder="main" />
+            </label>
+            <label>
+              <span>Аргументы программы</span>
+              <input id="runArgs" placeholder="например, --file data.txt" />
+            </label>
+            <label>
+              <span>Ассемблер MASM</span>
+              <select id="masmEngine">
+                <option value="uasm">UASM + GoLink (портативный, рекомендуется)</option>
+                <option value="msvc">ml/ml64 + link из Visual Studio</option>
+              </select>
+            </label>
+            <label>
+              <span>Шрифт редактора</span>
+              <input id="fontSize" type="number" min="10" max="24" step="1" />
+            </label>
+          </div>
+        </div>
+
+        <div class="install-box">
+          <div class="install-head">
+            <div>
+              <h3>Автоматическая установка</h3>
+              <p class="muted" id="installHint">MinGW-w64 (C++), UASM и GoLink (MASM) скачиваются в папку <code>tools</code> приложения.</p>
+            </div>
+            <button class="btn primary" id="btnInstall">Скачать недостающее</button>
+          </div>
+          <div class="progress-list" id="progressList"></div>
+        </div>
+
+        <details class="help-details">
+          <summary>Если нужно установить вручную</summary>
+          <div class="help-body">
+            <p><strong>C++:</strong> MinGW-w64 (например, WinLibs или w64devkit) либо Visual Studio Build Tools с компонентом «Разработка классических приложений на C++».</p>
+            <p><strong>Java:</strong> JDK 17+ (Eclipse Temurin, Oracle JDK). Путь к <code>javac.exe</code> можно указать в таблице выше.</p>
+            <p><strong>MASM:</strong> UASM + GoLink (портативно) или Visual Studio Build Tools (ml64.exe, link.exe). Для 16-битного DOS дополнительно нужен DOSBox.</p>
+            <p><strong>16-бит:</strong> программа собирается в MZ-файл и запускается в DOSBox. Укажите путь к <code>DOSBox.exe</code> в строке «DOSBox».</p>
+          </div>
+        </details>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" id="btnRecheck">Проверить снова</button>
+        <div class="grow"></div>
+        <button class="btn ghost" data-close="toolsModal">Отмена</button>
+        <button class="btn primary" id="btnSaveTools">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: новый файл -->
+  <div class="modal-backdrop" id="newFileModal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2>Новый файл</h2>
+          <p class="muted">Файл будет создан в папке проекта.</p>
+        </div>
+        <button class="icon-btn" data-close="newFileModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-grid single">
+          <label>
+            <span>Имя файла</span>
+            <input id="newFileName" placeholder="lab01.cpp" spellcheck="false" />
+          </label>
+          <label>
+            <span>Шаблон</span>
+            <select id="newFileType">
+              <option value="cpp">C++ - консольная программа</option>
+              <option value="java">Java - консольная программа</option>
+              <option value="csharp">C# - консольная программа</option>
+              <option value="masm64">MASM — 64 бита (WinAPI)</option>
+              <option value="masm32">MASM — 32 бита (WinAPI)</option>
+              <option value="masm16">MASM — 16 бит (DOS)</option>
+              <option value="txt">Пустой файл</option>
+            </select>
+          </label>
+        </div>
+        <p class="modal-note" id="newFileNote"></p>
+      </div>
+      <div class="modal-foot">
+        <div class="grow"></div>
+        <button class="btn ghost" data-close="newFileModal">Отмена</button>
+        <button class="btn primary" id="btnCreateFile">Создать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: подтверждение -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="modal compact">
+      <div class="modal-head">
+        <div>
+          <h2 id="confirmTitle">Подтвердите действие</h2>
+          <p class="muted" id="confirmText"></p>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <div class="grow"></div>
+        <button class="btn ghost" id="confirmCancel">Отмена</button>
+        <button class="btn danger" id="confirmOk">Продолжить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: блок-схема -->
+  <div class="modal-backdrop" id="diagramModal" hidden>
+    <div class="modal diagram-modal">
+      <div class="modal-head">
+        <div>
+          <h2>Блок-схема программы</h2>
+          <p class="muted" id="diagramFile">Схема строится по содержимому редактора</p>
+        </div>
+        <button class="icon-btn" data-close="diagramModal">✕</button>
+      </div>
+      <div class="diagram-toolbar">
+        <button class="btn ghost small" id="btnDiagramRebuild" title="Построить схему заново по коду">⟳ Из кода</button>
+        <button class="btn ghost small" id="btnDiagramSave" title="Сохранить схему рядом с исходником">💾 Сохранить</button>
+        <span class="diagram-stats" id="diagramStats"></span>
+        <div class="grow"></div>
+        <div class="zoom-group">
+          <button class="icon-btn small" id="btnDiagramZoomOut" title="Уменьшить">−</button>
+          <span class="zoom-value" id="diagramZoom">100%</span>
+          <button class="icon-btn small" id="btnDiagramZoomIn" title="Увеличить">+</button>
+          <button class="btn ghost small" id="btnDiagramFit" title="Вписать в окно">По размеру</button>
+        </div>
+        <button class="btn ghost small" id="btnExportSvg" title="Скачать SVG: прозрачный фон, чёрные элементы">SVG</button>
+        <button class="btn ghost small" id="btnExportPng" title="Скачать PNG: прозрачный фон, чёрные элементы">PNG</button>
+      </div>
+      <div class="diagram-toolbar diagram-toolbar-sub">
+        <span class="diagram-tool-label">Добавить:</span>
+        <button class="btn ghost small" data-add-shape="terminator">Начало / Конец</button>
+        <button class="btn ghost small" data-add-shape="process">Действие</button>
+        <button class="btn ghost small" data-add-shape="io">Ввод / вывод</button>
+        <button class="btn ghost small" data-add-shape="decision">Условие</button>
+        <button class="btn ghost small" data-add-shape="hexagon">Цикл</button>
+        <span class="diagram-tool-sep"></span>
+        <button class="btn ghost small" id="btnDiagramDelete" title="Удалить выбранное (Delete)">✕ Удалить</button>
+        <button class="icon-btn small" id="btnDiagramUndo" title="Отменить (Ctrl+Z)">↶</button>
+        <button class="icon-btn small" id="btnDiagramRedo" title="Повторить (Ctrl+Y)">↷</button>
+        <button class="btn ghost small toggle active" id="btnDiagramArrowsTop" title="Стрелки поверх блоков (нажмите, чтобы опустить под блоки)">↑ Стрелки поверх</button>
+        <button class="btn ghost small toggle active" id="btnDiagramOrtho" title="Сегменты стрелок строго горизонтальные и вертикальные; выключите для свободных изгибов">⊥ Прямые углы</button>
+        <span class="grow"></span>
+        <span class="diagram-hint">Кружки — соединить · 2× по стрелке — изгиб · 2× по подписи — текст · Del — удалить</span>
+      </div>
+      <div class="diagram-body" id="diagramBody">
+        <div class="diagram-canvas" id="diagramCanvas"></div>
+        <div class="diagram-loading" id="diagramLoading" hidden>Строим схему…</div>
+        <div class="diagram-error" id="diagramError" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <span class="modal-note">Изменения можно сохранить в файл рядом с исходником — схема откроется при следующем запуске.</span>
+        <div class="grow"></div>
+        <button class="btn primary" data-close="diagramModal">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: справка -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2>Горячие клавиши</h2>
+          <p class="muted">Всё управляется с клавиатуры.</p>
+        </div>
+        <button class="icon-btn" data-close="helpModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcuts" id="shortcuts"></div>
+      </div>
+      <div class="modal-foot">
+        <div class="grow"></div>
+        <button class="btn primary" data-close="helpModal">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="./vendor/monaco/loader.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

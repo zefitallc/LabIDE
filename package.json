@@ -1,0 +1,64 @@
+{
+  "name": "labide",
+  "productName": "LabIDE",
+  "version": "1.1.0",
+  "description": "Среда для лабораторных работ: C++, C#, Java и MASM с интерактивной консолью",
+  "main": "main.js",
+  "author": "zefitallc",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zefitallc/LabIDE.git"
+  },
+  "homepage": "https://github.com/zefitallc/LabIDE#readme",
+  "bugs": {
+    "url": "https://github.com/zefitallc/LabIDE/issues"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "mermaid": "^11.17.2",
+    "monaco-editor": "^0.58.0"
+  },
+  "build": {
+    "appId": "ru.labide.app",
+    "productName": "LabIDE",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "renderer/assets/icon.ico",
+      "artifactName": "LabIDE-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "LabIDE",
+      "installerIcon": "renderer/assets/icon.ico",
+      "uninstallerIcon": "renderer/assets/icon.ico",
+      "installerHeaderIcon": "renderer/assets/icon.ico",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img" aria-label="LabIDE — среда для лабораторных работ">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080c12"/>
+      <stop offset="0.55" stop-color="#0a1119"/>
+      <stop offset="1" stop-color="#0b1220"/>
+    </linearGradient>
+    <radialGradient id="glowTeal" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#4fd1c5" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#4fd1c5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowViolet" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4fd1c5"/>
+      <stop offset="1" stop-color="#2b9e97"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4fd1c5"/>
+      <stop offset="0.55" stop-color="#7dd3fc"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#dbe5f2" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="500" fill="url(#bg)"/>
+  <rect width="1600" height="500" fill="url(#grid)"/>
+  <circle cx="150" cy="60" r="360" fill="url(#glowTeal)"/>
+  <circle cx="1430" cy="470" r="380" fill="url(#glowViolet)"/>
+  <rect x="0" y="497" width="1600" height="3" fill="url(#beam)" opacity="0.85"/>
+
+  <!-- Логотип -->
+  <g>
+    <rect x="72" y="92" width="78" height="78" rx="20" fill="url(#mark)"/>
+    <path d="M100 121 L88 131 L100 141" fill="none" stroke="#062a28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M122 121 L134 131 L122 141" fill="none" stroke="#062a28" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M114 116 L108 146" fill="none" stroke="#062a28" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <text x="176" y="158" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="86" font-weight="700" letter-spacing="-2" fill="#e8f1fb">Lab<tspan fill="#4fd1c5">IDE</tspan></text>
+  <text x="74" y="222" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="29" fill="#9aabc2">Среда для лабораторных работ</text>
+
+  <!-- Языки -->
+  <g font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="21" font-weight="600">
+    <rect x="72" y="258" width="116" height="46" rx="23" fill="#4fd1c5" fill-opacity="0.12" stroke="#4fd1c5" stroke-opacity="0.45"/>
+    <text x="130" y="288" text-anchor="middle" fill="#7fe4da">C++</text>
+    <rect x="200" y="258" width="116" height="46" rx="23" fill="#a78bfa" fill-opacity="0.12" stroke="#a78bfa" stroke-opacity="0.45"/>
+    <text x="258" y="288" text-anchor="middle" fill="#c4b5fd">C#</text>
+    <rect x="328" y="258" width="116" height="46" rx="23" fill="#fbbf24" fill-opacity="0.10" stroke="#fbbf24" stroke-opacity="0.40"/>
+    <text x="386" y="288" text-anchor="middle" fill="#fcd34d">Java</text>
+    <rect x="456" y="258" width="128" height="46" rx="23" fill="#4ade80" fill-opacity="0.10" stroke="#4ade80" stroke-opacity="0.40"/>
+    <text x="520" y="288" text-anchor="middle" fill="#86efac">MASM</text>
+  </g>
+
+  <text x="74" y="356" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="21" fill="#6f8098">Сборка и запуск · интерактивная консоль · тесты · блок-схемы</text>
+
+  <g font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="17" fill="#6f8098">
+    <text x="74" y="416">Windows 10 / 11 · x64 · Electron + Monaco</text>
+  </g>
+
+  <!-- Макет окна -->
+  <g filter="url(#cardShadow)">
+    <rect x="1002" y="66" width="526" height="368" rx="18" fill="#0d131c" stroke="#1e2a3b" stroke-width="2"/>
+    <rect x="1002" y="66" width="526" height="46" rx="18" fill="#111926"/>
+    <rect x="1002" y="94" width="526" height="18" fill="#111926"/>
+    <circle cx="1030" cy="89" r="6" fill="#f87171"/>
+    <circle cx="1050" cy="89" r="6" fill="#fbbf24"/>
+    <circle cx="1070" cy="89" r="6" fill="#4ade80"/>
+    <text x="1256" y="95" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="15" fill="#6f8098">flowchart_demo.cpp</text>
+
+    <!-- Строки кода -->
+    <g>
+      <rect x="1026" y="137" width="34" height="10" rx="5" fill="#4fd1c5" opacity="0.45"/>
+      <rect x="1070" y="137" width="132" height="10" rx="5" fill="#dbe5f2" opacity="0.22"/>
+      <rect x="1212" y="137" width="76" height="10" rx="5" fill="#fbbf24" opacity="0.35"/>
+
+      <rect x="1026" y="163" width="22" height="10" rx="5" fill="#4fd1c5" opacity="0.45"/>
+      <rect x="1058" y="163" width="92" height="10" rx="5" fill="#a78bfa" opacity="0.40"/>
+      <rect x="1160" y="163" width="44" height="10" rx="5" fill="#dbe5f2" opacity="0.22"/>
+
+      <rect x="1046" y="189" width="28" height="10" rx="5" fill="#4fd1c5" opacity="0.45"/>
+      <rect x="1084" y="189" width="64" height="10" rx="5" fill="#dbe5f2" opacity="0.22"/>
+      <rect x="1158" y="189" width="36" height="10" rx="5" fill="#fbbf24" opacity="0.35"/>
+
+      <rect x="1046" y="215" width="110" height="10" rx="5" fill="#dbe5f2" opacity="0.22"/>
+      <rect x="1166" y="215" width="52" height="10" rx="5" fill="#4ade80" opacity="0.35"/>
+
+      <rect x="1046" y="241" width="42" height="10" rx="5" fill="#dbe5f2" opacity="0.22"/>
+      <rect x="1098" y="241" width="150" height="10" rx="5" fill="#fbbf24" opacity="0.30"/>
+
+      <rect x="1046" y="267" width="86" height="10" rx="5" fill="#dbe5f2" opacity="0.22"/>
+      <rect x="1142" y="267" width="30" height="10" rx="5" fill="#4fd1c5" opacity="0.45"/>
+    </g>
+
+    <!-- Мини-схема -->
+    <g opacity="0.95">
+      <rect x="1262" y="137" width="118" height="34" rx="17" fill="none" stroke="#4fd1c5" stroke-width="2"/>
+      <text x="1321" y="159" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" fill="#7fe4da">Начало</text>
+
+      <line x1="1321" y1="171" x2="1321" y2="196" stroke="#9aabc2" stroke-width="2"/>
+      <path d="M1321 196 L1317 188 L1325 188 Z" fill="#9aabc2"/>
+
+      <path d="M1262 198 L1380 198 L1362 232 L1244 232 Z" fill="none" stroke="#9aabc2" stroke-width="2"/>
+      <text x="1312" y="220" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" fill="#9aabc2">Ввод / вывод</text>
+
+      <line x1="1321" y1="232" x2="1321" y2="257" stroke="#9aabc2" stroke-width="2"/>
+      <path d="M1321 257 L1317 249 L1325 249 Z" fill="#9aabc2"/>
+
+      <path d="M1321 259 L1408 297 L1321 335 L1234 297 Z" fill="none" stroke="#a78bfa" stroke-width="2"/>
+      <text x="1321" y="302" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" fill="#c4b5fd">Условие</text>
+
+      <line x1="1321" y1="335" x2="1321" y2="360" stroke="#9aabc2" stroke-width="2"/>
+      <path d="M1321 360 L1317 352 L1325 352 Z" fill="#9aabc2"/>
+
+      <rect x="1262" y="362" width="118" height="34" rx="17" fill="none" stroke="#4fd1c5" stroke-width="2"/>
+      <text x="1321" y="384" text-anchor="middle" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" fill="#7fe4da">Конец</text>
+    </g>
+  </g>
+
+  <text x="1008" y="462" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="15" fill="#6f8098">Блок-схемы по коду — с редактором и экспортом в SVG/PNG</text>
+</svg>

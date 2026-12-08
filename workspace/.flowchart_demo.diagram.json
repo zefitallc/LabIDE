@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "source": "flowchart_demo.cpp",
+  "updated": "2026-12-08T19:11:09.029Z",
+  "layers": {
+    "arrowsOnTop": true,
+    "orthogonal": true
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "n0",
+        "shape": "terminator",
+        "text": "Начало",
+        "x": 380,
+        "y": 20,
+        "w": 140,
+        "h": 48
+      },
+      {
+        "id": "n1",
+        "shape": "io",
+        "text": "Введите 3-значное число",
+        "x": 290,
+        "y": 100,
+        "w": 320,
+        "h": 56
+      },
+      {
+        "id": "n2",
+        "shape": "io",
+        "text": "num",
+        "x": 400,
+        "y": 190,
+        "w": 100,
+        "h": 50
+      },
+      {
+        "id": "n3",
+        "shape": "process",
+        "text": "z1 = num / 100",
+        "x": 330,
+        "y": 275,
+        "w": 240,
+        "h": 52
+      },
+      {
+        "id": "n4",
+        "shape": "process",
+        "text": "z2 = (num / 10) % 10",
+        "x": 310,
+        "y": 360,
+        "w": 280,
+        "h": 52
+      },
+      {
+        "id": "n5",
+        "shape": "process",
+        "text": "z3 = num % 10",
+        "x": 330,
+        "y": 445,
+        "w": 240,
+        "h": 52
+      },
+      {
+        "id": "n6",
+        "shape": "process",
+        "text": "num2 = z2 * 100 + z1 * 10 + z3",
+        "x": 270,
+        "y": 530,
+        "w": 360,
+        "h": 56
+      },
+      {
+        "id": "n7",
+        "shape": "decision",
+        "text": "num2 > num",
+        "x": 350,
+        "y": 630,
+        "w": 200,
+        "h": 120
+      },
+      {
+        "id": "n8",
+        "shape": "io",
+        "text": "Новое число больше: num2",
+        "x": 120,
+        "y": 800,
+        "w": 280,
+        "h": 64
+      },
+      {
+        "id": "n9",
+        "shape": "io",
+        "text": "Новое число: num2",
+        "x": 580,
+        "y": 800,
+        "w": 240,
+        "h": 64
+      },
+      {
+        "id": "n10",
+        "shape": "terminator",
+        "text": "Конец",
+        "x": 380,
+        "y": 930,
+        "w": 140,
+        "h": 48
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "from": "n0",
+        "to": "n1",
+        "label": "",
+        "fromSide": "bottom",
+        "toSide": "top",
+        "points": []
+      },
+      {
+        "id": "e1",
+        "from": "n1",
+        "to": "n2",
+        "label": "",
+        "fromSide": "bottom",
+        "toSide": "top",
+        "points": []
+      },
+      {
+        "id": "e2",
+        "from": "n2",
+        "to": "n3",
+        "label": "",
+        "fromSide": "bottom",
+        "toSide": "top",
+        "points": []
+      },
+      {
+        "id": "e3",
+        "from": "n3",
+        "to": "n4",
+        "label": "",
+        "fromSide": "bottom",
+        "toSide": "top",
+        "points": []
+      },
+      {
+        "id": "e4",
+        "from": "n4",
+        "to": "n5",
+        "label": "",
+        "fromSide": "bottom",
+        "toSide": "top",
+        "points": []
+      },
+      {
+        "id": "e5",
+        "from": "n5",
+        "to": "n6",
+        "label": "",
+        "fromSide": "bottom",
+        "toSide": "top",
+        "points": []
+      },
+      {
+        "id": "e6",
+        "from": "n6",
+        "to": "n7",
+        "label": "",
+        "fromSide": "bottom",
+        "toSide": "top",
+        "points": []
+      },
+      {
+        "id": "e7",
+        "from": "n7",
+        "to": "n8",
+        "label": "да",
+        "fromSide": "left",
+        "toSide": "top",
+        "points": []
+      },
+      {
+        "id": "e8",
+        "from": "n7",
+        "to": "n9",
+        "label": "нет",
+        "fromSide": "right",
+        "toSide": "top",
+        "points": []
+      },
+      {
+        "id": "e9",
+        "from": "n8",
+        "to": "n10",
+        "label": "",
+        "fromSide": "bottom",
+        "toSide": "top",
+        "points": []
+      },
+      {
+        "id": "e10",
+        "from": "n9",
+        "to": "n10",
+        "label": "",
+        "fromSide": "bottom",
+        "toSide": "top",
+        "points": []
+      }
+    ]
+  }
+}

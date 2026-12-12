@@ -17,7 +17,8 @@ export const DIAGRAM_COLORS = {
   io: { fill: '#1a2433', stroke: '#7c9cff' },
   process: { fill: '#141d2b', stroke: '#3a5474' },
   decision: { fill: '#2a2136', stroke: '#a78bfa' },
-  hexagon: { fill: '#2a2416', stroke: '#fbbf24' }
+  hexagon: { fill: '#2a2416', stroke: '#fbbf24' },
+  function: { fill: '#12251f', stroke: '#4ade80' }
 };
 
 const SHAPE_SIZES = {
@@ -25,8 +26,12 @@ const SHAPE_SIZES = {
   process: { w: 180, h: 56 },
   io: { w: 200, h: 58 },
   decision: { w: 150, h: 104 },
-  hexagon: { w: 180, h: 66 }
+  hexagon: { w: 180, h: 66 },
+  function: { w: 210, h: 58 }
 };
+
+// Предопределённый процесс (функция): прямоугольник с двумя вертикальными линиями.
+const NODE_SHAPES = ['terminator', 'io', 'decision', 'process', 'hexagon', 'function'];
 
 const SIDES = ['top', 'right', 'bottom', 'left'];
 const MONO = { stroke: '#000000', text: '#000000', fill: 'none' };
@@ -36,7 +41,8 @@ const DEFAULT_TEXT = {
   process: 'Действие',
   io: 'Ввод / вывод',
   decision: 'Условие?',
-  hexagon: 'Цикл'
+  hexagon: 'Цикл',
+  function: 'Функция'
 };
 
 let measureCtx = null;
@@ -375,7 +381,7 @@ export class DiagramEditor {
     const edges = Array.isArray(graph && graph.edges) ? graph.edges : [];
     this.graph = {
       nodes: nodes.map((n, index) => {
-        const shape = ['terminator', 'io', 'decision', 'process', 'hexagon'].includes(n.shape) ? n.shape : 'process';
+        const shape = NODE_SHAPES.includes(n.shape) ? n.shape : 'process';
         const def = SHAPE_SIZES[shape];
         return {
           id: String(n.id || `n${index}`),
@@ -613,6 +619,7 @@ export class DiagramEditor {
     const w = node.w;
     const h = node.h;
     let shape;
+    let extra = null;
     if (node.shape === 'terminator') {
       shape = svgEl('rect', {
         x: -w / 2, y: -h / 2, width: w, height: h, rx: h / 2, ry: h / 2,
@@ -641,6 +648,18 @@ export class DiagramEditor {
           `${-w / 2},0`,
         fill: colors.fill, stroke: colors.stroke, 'stroke-width': 2
       });
+    } else if (node.shape === 'function') {
+      const inset = Math.min(18, w / 6);
+      shape = svgEl('rect', {
+        x: -w / 2, y: -h / 2, width: w, height: h, rx: 8, ry: 8,
+        fill: colors.fill, stroke: colors.stroke, 'stroke-width': 2
+      });
+      extra = [-w / 2 + inset, w / 2 - inset].map((x) =>
+        svgEl('line', {
+          x1: x, y1: -h / 2, x2: x, y2: h / 2,
+          stroke: colors.stroke, 'stroke-width': 2
+        })
+      );
     } else {
       shape = svgEl('rect', {
         x: -w / 2, y: -h / 2, width: w, height: h, rx: 8, ry: 8,
@@ -648,8 +667,17 @@ export class DiagramEditor {
       });
     }
     g.appendChild(shape);
+    if (extra) for (const el of extra) g.appendChild(el);
 
-    const maxWidth = node.shape === 'decision' ? w * 0.62 : node.shape === 'io' ? w - 36 : node.shape === 'hexagon' ? w - 46 : w - 26;
+    const maxWidth = node.shape === 'decision'
+      ? w * 0.62
+      : node.shape === 'io'
+        ? w - 36
+        : node.shape === 'hexagon'
+          ? w - 46
+          : node.shape === 'function'
+            ? w - 2 * Math.min(18, w / 6) - 24
+            : w - 26;
     const maxHeight = node.shape === 'decision' ? h * 0.58 : h - 16;
     const fitted = fitNodeText(node.text || '', node, maxWidth, maxHeight);
     const text = svgEl('text', {
@@ -1055,7 +1083,7 @@ export class DiagramEditor {
   }
 
   addNode(shape, at) {
-    const kind = ['terminator', 'io', 'decision', 'process', 'hexagon'].includes(shape) ? shape : 'process';
+    const kind = NODE_SHAPES.includes(shape) ? shape : 'process';
     const def = SHAPE_SIZES[kind];
     const center = at || this._viewCenter();
     let x = snap(center.x);

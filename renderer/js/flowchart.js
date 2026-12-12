@@ -249,6 +249,49 @@ function stripAddress(arg) {
   return cleanExpr(String(arg || '').replace(/^\s*&\s*/, ''));
 }
 
+// Ищет «=» на верхнем уровне (не ==, <=, >=, += и т.п.). Возвращает [левая, правая] или null.
+function splitAssign(text) {
+  const s = String(text || '');
+  let depth = 0;
+  for (let i = 0; i < s.length; i += 1) {
+    const c = s[i];
+    if (c === '"' || c === "'") {
+      const quote = c;
+      i += 1;
+      while (i < s.length) {
+        if (s[i] === '\\') {
+          i += 2;
+          continue;
+        }
+        if (s[i] === quote) break;
+        i += 1;
+      }
+      continue;
+    }
+    if (c === '(' || c === '[' || c === '{') depth += 1;
+    else if (c === ')' || c === ']' || c === '}') depth -= 1;
+    else if (c === '=' && depth === 0) {
+      const prev = s[i - 1] || '';
+      const next = s[i + 1] || '';
+      if (next === '=' || '=!<>+-*/%&|^'.includes(prev)) continue;
+      return [s.slice(0, i), s.slice(i + 1)];
+    }
+  }
+  return null;
+}
+
+// Выражение целиком является вызовом функции: foo(...), obj.method(...), std::sort(...).
+function isFunctionCall(expr) {
+  const t = collapse(expr).replace(/;$/, '');
+  if (!t) return false;
+  if (/^(?:new|delete|sizeof|typeid|static_cast|reinterpret_cast|const_cast|dynamic_cast)\b/.test(t)) return false;
+  const head = /^[A-Za-z_$][\w$]*(?:\s*(?:\.|->|::)\s*[A-Za-z_$][\w$]*)*\s*(?:<[^()]*>)?\s*\(/.exec(t);
+  if (!head) return false;
+  const open = t.indexOf('(', head[0].length - 1);
+  if (open < 0) return false;
+  return findMatching(t, open, '(', ')') === t.length - 1;
+}
+
 // ---------- разбор простых операторов ----------
 
 function classifySimple(text, lang) {
@@ -337,10 +380,19 @@ function classifySimple(text, lang) {
 
   // Объявления: без инициализации пропускаем, с инициализацией показываем присваивание
   const decl = TYPE_PREFIX.exec(stmt);
+  const declRest = decl ? decl[1].trim() : '';
+  const expr = decl ? declRest : stmt;
+
+  // Вызов функции: j = minIdx(...), obj.method(...), sort(a, a + n);
+  const assignment = splitAssign(expr);
+  const callPart = assignment ? assignment[1] : decl ? '' : expr;
+  if (callPart && isFunctionCall(callPart)) {
+    return { kind: 'func', text: cleanExpr(expr) };
+  }
+
   if (decl) {
-    const rest = decl[1].trim();
-    if (rest.includes('=')) {
-      return { kind: 'process', text: cleanExpr(rest) };
+    if (declRest.includes('=')) {
+      return { kind: 'process', text: cleanExpr(declRest) };
     }
     return { kind: 'skip' };
   }
@@ -610,6 +662,18 @@ function sanitizeLabel(text) {
     .trim();
 }
 
+function shapeForKind(kind) {
+  if (kind === 'in' || kind === 'out') return 'io';
+  if (kind === 'func') return 'function';
+  return 'process';
+}
+
+function classForShape(shape) {
+  if (shape === 'io') return 'io';
+  if (shape === 'function') return 'func';
+  return 'proc';
+}
+
 class DiagramBuilder {
   constructor() {
     this.lines = ['flowchart TD'];
@@ -630,13 +694,14 @@ class DiagramBuilder {
     if (shape === 'stadium') line = `  ${id}(["${t}"])`;
     else if (shape === 'io') line = `  ${id}[/"${t}"/]`;
     else if (shape === 'decision') line = `  ${id}{"${t}"}`;
+    else if (shape === 'function') line = `  ${id}[["${t}"]]`;
     else line = `  ${id}["${t}"]`;
     this.lines.push(line);
     if (cls) this.classes.push(`  class ${id} ${cls};`);
     this.nodes += 1;
     if (shape === 'decision') this.decisions += 1;
     if (shape === 'io') this.io += 1;
-    const kind = shape === 'stadium' ? 'terminator' : shape === 'io' ? 'io' : shape === 'decision' ? 'decision' : 'process';
+    const kind = shape === 'stadium' ? 'terminator' : shape === 'io' ? 'io' : shape === 'decision' ? 'decision' : shape === 'function' ? 'function' : 'process';
     this.graphNodes.push({ id, shape: kind, text: String(text || '') });
     return id;
   }
@@ -659,6 +724,7 @@ class DiagramBuilder {
       lines.push('  classDef startEnd fill:#12262b,stroke:#4fd1c5,stroke-width:2px,color:#dbe5f2;');
       lines.push('  classDef io fill:#1a2433,stroke:#7c9cff,stroke-width:1.5px,color:#dbe5f2;');
       lines.push('  classDef proc fill:#141d2b,stroke:#3a5474,stroke-width:1.5px,color:#dbe5f2;');
+      lines.push('  classDef func fill:#12251f,stroke:#4ade80,stroke-width:1.5px,color:#dbe5f2;');
       lines.push('  classDef dec fill:#2a2136,stroke:#a78bfa,stroke-width:1.5px,color:#dbe5f2;');
       lines.push(...this.classes);
     }
@@ -704,8 +770,8 @@ function buildDiagram(items) {
     if (item.type === 'simple') {
       const cls = classifySimple(item.text);
       if (cls.kind === 'skip') return entries;
-      const shape = cls.kind === 'in' || cls.kind === 'out' ? 'io' : 'process';
-      const node = b.node(shape, cls.text, shape === 'io' ? 'io' : 'proc');
+      const shape = shapeForKind(cls.kind);
+      const node = b.node(shape, cls.text, classForShape(shape));
       connect(b, entries, node);
       return [{ from: node }];
     }
@@ -750,7 +816,8 @@ function buildDiagram(items) {
       if (item.init) {
         const cls = classifySimple(item.init);
         if (cls.kind !== 'skip') {
-          const initNode = b.node('process', cls.text, 'proc');
+          const shape = shapeForKind(cls.kind);
+          const initNode = b.node(shape, cls.text, classForShape(shape));
           connect(b, current, initNode);
           current = [{ from: initNode }];
         }
@@ -766,7 +833,10 @@ function buildDiagram(items) {
       let incNode = null;
       if (item.inc) {
         const cls = classifySimple(item.inc);
-        if (cls.kind !== 'skip') incNode = b.node('process', cls.text, 'proc');
+        if (cls.kind !== 'skip') {
+          const shape = shapeForKind(cls.kind);
+          incNode = b.node(shape, cls.text, classForShape(shape));
+        }
       }
       if (incNode) {
         for (const e of [...bodyExits, ...frame.continues]) b.edge(e.from, incNode);

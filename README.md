@@ -32,7 +32,7 @@ LabIDE — лёгкая среда для лабораторных и курсо
 
 Приложение написано на Electron, интерфейс и документация — на русском. Установщик ставится без прав администратора: компиляторы скачиваются при первом запуске в папку пользователя.
 
-> **Для друзей и одногруппников:** скачайте `LabIDE-Setup-1.1.0.exe` из [последнего релиза](https://github.com/zefitallc/LabIDE/releases/latest) и передайте файл любым удобным способом.
+> **Для друзей и одногруппников:** скачайте `LabIDE-Setup-1.1.1.exe` из [последнего релиза](https://github.com/zefitallc/LabIDE/releases/latest) и передайте файл любым удобным способом.
 
 ## Возможности
 
@@ -78,7 +78,7 @@ LabIDE — лёгкая среда для лабораторных и курсо
 
 ## Установка
 
-1. Откройте [последний релиз](https://github.com/zefitallc/LabIDE/releases/latest) и скачайте **`LabIDE-Setup-1.1.0.exe`** (~121 МБ).
+1. Откройте [последний релиз](https://github.com/zefitallc/LabIDE/releases/latest) и скачайте **`LabIDE-Setup-1.1.1.exe`** (~121 МБ).
 2. Запустите установщик, выберите папку и нажмите «Установить». Права администратора обычно не нужны — установка идёт в профиль пользователя.
 3. При первом запуске LabIDE проверит инструменты и предложит скачать недостающие. Нужен интернет; C# работает сразу.
 4. На рабочем столе появится ярлык **LabIDE**. Проекты по умолчанию лежат в `Документы\LabIDE Workspace`.
@@ -88,14 +88,14 @@ LabIDE — лёгкая среда для лабораторных и курсо
 Контрольная сумма текущей сборки:
 
 ```text
-SHA-256  E6C9DEC3071225251DD2309710F8574FDF642640D4D79789E98F499CE55160FB
+SHA-256  572AA5DDA1E1FD89EDC745FE9647B3B098BD213A4FAACAF67FFB2EC419A109E0
 ```
 
 <details>
 <summary><b>Прямая ссылка на файл</b></summary>
 
 ```text
-https://github.com/zefitallc/LabIDE/releases/latest/download/LabIDE-Setup-1.1.0.exe
+https://github.com/zefitallc/LabIDE/releases/latest/download/LabIDE-Setup-1.1.1.exe
 ```
 
 </details>

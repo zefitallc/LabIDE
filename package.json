@@ -1,7 +1,7 @@
 {
   "name": "labide",
   "productName": "LabIDE",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Среда для лабораторных работ: C++, C#, Java и MASM с интерактивной консолью",
   "main": "main.js",
   "author": "zefitallc",

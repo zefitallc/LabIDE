@@ -1,7 +1,7 @@
 'use strict';
 
 import { generateFlowchart } from './flowchart.js';
-import { DiagramEditor } from './diagram-editor.js';
+import { DiagramEditor, DIAGRAM_COLORS } from './diagram-editor.js';
 
 const api = window.labide;
 const $ = (id) => document.getElementById(id);
@@ -35,6 +35,8 @@ const state = {
     suppressChange: false
   },
   console: { allowRerun: false, pendingInput: '', programStarted: false },
+  designDraft: null,
+  designModalOpen: false,
   isDev: false
 };
 
@@ -125,6 +127,7 @@ function showModal(id) {
   $(id).hidden = false;
 }
 function hideModal(id) {
+  if (id === 'designModal' && state.designModalOpen) revertDesignDraft();
   $(id).hidden = true;
   if (id === 'diagramModal') onDiagramModalHide();
 }
@@ -257,44 +260,195 @@ function registerMasm(monaco) {
   });
 }
 
-function defineTheme(monaco) {
+/* ---------- дизайн приложения ---------- */
+const DESIGN_DEFAULTS = {
+  bg: '#080c12',
+  bgSoft: '#0d131c',
+  panel: '#111926',
+  panel2: '#0b1119',
+  panel3: '#16202f',
+  border: '#1e2a3b',
+  borderSoft: '#172231',
+  text: '#dbe5f2',
+  textDim: '#9aabc2',
+  muted: '#6f8098',
+  accent: '#4fd1c5',
+  accent2: '#7c9cff',
+  onAccent: '#06232a'
+};
+
+const DESIGN_FIELDS = [
+  { key: 'bg', label: 'Фон приложения' },
+  { key: 'panel', label: 'Панели' },
+  { key: 'panel2', label: 'Фон редактора' },
+  { key: 'text', label: 'Основной текст' },
+  { key: 'textDim', label: 'Второстепенный текст' },
+  { key: 'border', label: 'Границы' },
+  { key: 'accent', label: 'Акцент' },
+  { key: 'accent2', label: 'Второй акцент' }
+];
+
+function designPreset(overrides) {
+  return { ...DESIGN_DEFAULTS, ...overrides };
+}
+
+const DESIGN_PRESETS = [
+  {
+    id: 'dark',
+    name: 'Тёмная',
+    colors: designPreset({})
+  },
+  {
+    id: 'ocean',
+    name: 'Океан',
+    colors: designPreset({
+      bg: '#06121c', bgSoft: '#0a1b29', panel: '#0d2030', panel2: '#081723', panel3: '#132c3d',
+      border: '#1c3c52', borderSoft: '#102838', text: '#dff1ff', textDim: '#9dbcd4', muted: '#6f97b3',
+      accent: '#38bdf8', accent2: '#60a5fa', onAccent: '#06212e'
+    })
+  },
+  {
+    id: 'amethyst',
+    name: 'Аметист',
+    colors: designPreset({
+      bg: '#0e0a18', bgSoft: '#151027', panel: '#1b1430', panel2: '#120d21', panel3: '#241a3d',
+      border: '#322450', borderSoft: '#201736', text: '#eee7ff', textDim: '#b6a6d4', muted: '#8d7dad',
+      accent: '#c084fc', accent2: '#8b9cff', onAccent: '#1d0c2e'
+    })
+  },
+  {
+    id: 'light',
+    name: 'Светлая',
+    colors: designPreset({
+      bg: '#f4f7fb', bgSoft: '#e9eef5', panel: '#ffffff', panel2: '#f8fafc', panel3: '#eef2f7',
+      border: '#d5dde8', borderSoft: '#e3e9f1', text: '#172033', textDim: '#475569', muted: '#64748b',
+      accent: '#2563eb', accent2: '#7c3aed', onAccent: '#ffffff'
+    })
+  }
+];
+
+function normalizeHex(value, fallback) {
+  const raw = String(value || '').trim().replace(/^#/, '');
+  if (/^[0-9a-f]{3}$/i.test(raw)) return `#${raw.split('').map((c) => c + c).join('').toLowerCase()}`;
+  if (/^[0-9a-f]{6}$/i.test(raw)) return `#${raw.toLowerCase()}`;
+  return fallback;
+}
+
+function hexRgb(value) {
+  const hex = normalizeHex(value, '#000000').slice(1);
+  return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+}
+
+function rgbHex(parts) {
+  return `#${parts.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('')}`;
+}
+
+function hexMix(a, b, t) {
+  const x = hexRgb(a);
+  const y = hexRgb(b);
+  return rgbHex(x.map((v, i) => v + (y[i] - v) * t));
+}
+
+function hexAlpha(value, alpha) {
+  const rgb = hexRgb(value);
+  const a = Math.max(0, Math.min(255, Math.round(alpha * 255))).toString(16).padStart(2, '0');
+  return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}${a}`;
+}
+
+function monacoHex(value) {
+  return normalizeHex(value, '#000000').slice(1);
+}
+
+function currentDesign() {
+  const saved = state.settings && state.settings.design;
+  return { ...DESIGN_DEFAULTS, ...(saved || {}) };
+}
+
+function diagramPalette(d) {
+  return {
+    bg: d.panel2,
+    text: d.text,
+    accent: d.accent,
+    edge: d.accent2,
+    label: d.textDim,
+    terminator: { fill: hexMix(d.panel2, d.accent, 0.12), stroke: d.accent },
+    io: { fill: hexMix(d.panel2, d.accent2, 0.12), stroke: d.accent2 },
+    process: { fill: hexMix(d.panel2, d.textDim, 0.08), stroke: hexMix(d.textDim, d.panel2, 0.5) },
+    decision: { fill: hexMix(d.panel2, '#a78bfa', 0.18), stroke: '#a78bfa' },
+    hexagon: { fill: hexMix(d.panel2, '#fbbf24', 0.14), stroke: '#fbbf24' },
+    function: { fill: hexMix(d.panel2, '#4ade80', 0.14), stroke: '#4ade80' }
+  };
+}
+
+function applyDesign(design) {
+  const d = { ...DESIGN_DEFAULTS, ...(design || {}) };
+  const vars = {
+    '--bg': d.bg,
+    '--bg-soft': d.bgSoft,
+    '--panel': d.panel,
+    '--panel-2': d.panel2,
+    '--panel-3': d.panel3,
+    '--border': d.border,
+    '--border-soft': d.borderSoft,
+    '--text': d.text,
+    '--text-dim': d.textDim,
+    '--muted': d.muted,
+    '--accent': d.accent,
+    '--accent-2': d.accent2,
+    '--on-accent': d.onAccent,
+    '--accent-soft': hexAlpha(d.accent, 0.12)
+  };
+  const root = document.documentElement;
+  for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, normalizeHex(value, value));
+  Object.assign(DIAGRAM_COLORS, diagramPalette(d));
+  if (state.diagram.editor) state.diagram.editor.refreshDesign();
+  if (state.monaco) {
+    defineTheme(state.monaco, d);
+    state.monaco.editor.setTheme('lab-dark');
+  }
+}
+
+function defineTheme(monaco, design) {
+  const d = { ...DESIGN_DEFAULTS, ...(design || {}) };
+  const accent = monacoHex(d.accent);
+  const accent2 = monacoHex(d.accent2);
   monaco.editor.defineTheme('lab-dark', {
     base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: 'comment', foreground: '5b738c', fontStyle: 'italic' },
-      { token: 'keyword', foreground: '7c9cff' },
-      { token: 'keyword.directive', foreground: '4fd1c5' },
+      { token: 'comment', foreground: monacoHex(d.textDim), fontStyle: 'italic' },
+      { token: 'keyword', foreground: accent2 },
+      { token: 'keyword.directive', foreground: accent },
       { token: 'type.identifier', foreground: 'e2c97e' },
       { token: 'string', foreground: 'a8e6a1' },
       { token: 'number', foreground: 'e7a96a' },
       { token: 'variable.predefined', foreground: 'c9a4ff' },
-      { token: 'identifier', foreground: 'dbe5f2' },
-      { token: 'delimiter', foreground: '8a9bb2' }
+      { token: 'identifier', foreground: monacoHex(d.text) },
+      { token: 'delimiter', foreground: monacoHex(d.muted) }
     ],
     colors: {
-      'editor.background': '#0b111a',
-      'editor.foreground': '#dbe5f2',
-      'editorLineNumber.foreground': '#3d4f66',
-      'editorLineNumber.activeForeground': '#8fa4bf',
-      'editorCursor.foreground': '#4fd1c5',
-      'editor.lineHighlightBackground': '#121b29',
-      'editor.selectionBackground': '#23405a',
-      'editor.inactiveSelectionBackground': '#1a2c3d',
-      'editorIndentGuide.background1': '#1a2432',
-      'editorIndentGuide.activeBackground1': '#2d415a',
-      'editorWidget.background': '#111926',
-      'editorWidget.border': '#243247',
-      'editorSuggestWidget.background': '#111926',
-      'editorSuggestWidget.selectedBackground': '#1d2c3f',
-      'editorHoverWidget.background': '#111926',
-      'editorHoverWidget.border': '#243247',
-      'editorBracketMatch.background': '#1d3550',
-      'editorBracketMatch.border': '#4fd1c5',
-      'scrollbarSlider.background': '#24344a80',
-      'scrollbarSlider.hoverBackground': '#334b66',
-      'minimap.background': '#0b111a',
-      'editorGutter.background': '#0b111a'
+      'editor.background': d.panel2,
+      'editor.foreground': d.text,
+      'editorLineNumber.foreground': hexMix(d.text, d.bg, 0.72),
+      'editorLineNumber.activeForeground': hexMix(d.text, d.bg, 0.42),
+      'editorCursor.foreground': d.accent,
+      'editor.lineHighlightBackground': hexAlpha(d.accent, 0.06),
+      'editor.selectionBackground': hexAlpha(d.accent2, 0.28),
+      'editor.inactiveSelectionBackground': hexAlpha(d.accent2, 0.16),
+      'editorIndentGuide.background1': hexAlpha(d.border, 0.9),
+      'editorIndentGuide.activeBackground1': hexMix(d.border, d.textDim, 0.4),
+      'editorWidget.background': d.panel,
+      'editorWidget.border': d.border,
+      'editorSuggestWidget.background': d.panel,
+      'editorSuggestWidget.selectedBackground': hexMix(d.panel, d.accent, 0.14),
+      'editorHoverWidget.background': d.panel,
+      'editorHoverWidget.border': d.border,
+      'editorBracketMatch.background': hexAlpha(d.accent, 0.14),
+      'editorBracketMatch.border': d.accent,
+      'scrollbarSlider.background': hexAlpha(d.border, 0.5),
+      'scrollbarSlider.hoverBackground': hexMix(d.border, d.textDim, 0.25),
+      'minimap.background': d.panel2,
+      'editorGutter.background': d.panel2
     }
   });
 }
@@ -322,7 +476,7 @@ async function setupMonaco() {
   const monaco = window.monaco;
   state.monaco = monaco;
   registerMasm(monaco);
-  defineTheme(monaco);
+  defineTheme(monaco, currentDesign());
 
   const editor = monaco.editor.create($('editor'), {
     theme: 'lab-dark',
@@ -1471,6 +1625,7 @@ function ensureDiagramEditor() {
     }
   });
   state.diagram.editor = editor;
+  editor.refreshDesign();
   if (state.isDev) window.__diagramEditor = editor;
   updateDiagramButtons();
   updateArrowsTopButton();
@@ -1932,6 +2087,105 @@ function collectToolsPatch() {
   };
 }
 
+function activeDesignPreset(design) {
+  const preset = DESIGN_PRESETS.find((p) =>
+    Object.keys(DESIGN_DEFAULTS).every((key) => p.colors[key] === design[key])
+  );
+  return preset ? preset.id : null;
+}
+
+function renderDesignPresets() {
+  const host = $('designPresets');
+  host.textContent = '';
+  const activeId = activeDesignPreset(state.designDraft || currentDesign());
+  for (const preset of DESIGN_PRESETS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `design-preset${preset.id === activeId ? ' active' : ''}`;
+    const swatches = document.createElement('span');
+    swatches.className = 'swatches';
+    for (const key of ['accent', 'accent2', 'bg']) {
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.background = preset.colors[key];
+      swatches.appendChild(swatch);
+    }
+    const name = document.createElement('span');
+    name.textContent = preset.name;
+    btn.append(swatches, name);
+    btn.onclick = () => {
+      state.designDraft = { ...preset.colors };
+      applyDesign(state.designDraft);
+      renderDesignPresets();
+      renderDesignGrid();
+    };
+    host.appendChild(btn);
+  }
+}
+
+function renderDesignGrid() {
+  const host = $('designGrid');
+  host.textContent = '';
+  const design = state.designDraft || currentDesign();
+  for (const field of DESIGN_FIELDS) {
+    const row = document.createElement('label');
+    row.className = 'design-field';
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.value = normalizeHex(design[field.key], DESIGN_DEFAULTS[field.key]);
+    const name = document.createElement('span');
+    name.textContent = field.label;
+    const code = document.createElement('code');
+    code.textContent = input.value;
+    input.oninput = () => {
+      state.designDraft[field.key] = input.value;
+      applyDesign(state.designDraft);
+      code.textContent = input.value;
+      const active = $('designPresets').querySelector('.design-preset.active');
+      if (active) active.classList.remove('active');
+    };
+    row.append(input, name, code);
+    host.appendChild(row);
+  }
+}
+
+function openDesignModal() {
+  state.designDraft = currentDesign();
+  state.designModalOpen = true;
+  renderDesignPresets();
+  renderDesignGrid();
+  applyDesign(state.designDraft);
+  showModal('designModal');
+}
+
+function revertDesignDraft() {
+  state.designModalOpen = false;
+  state.designDraft = currentDesign();
+  applyDesign(state.designDraft);
+}
+
+function resetDesignDraft() {
+  state.designDraft = { ...DESIGN_DEFAULTS };
+  applyDesign(state.designDraft);
+  renderDesignPresets();
+  renderDesignGrid();
+}
+
+async function saveDesignModal() {
+  const design = { ...(state.designDraft || currentDesign()) };
+  try {
+    const res = await api.saveSettings({ design });
+    state.settings = res.settings;
+    state.designModalOpen = false;
+    applyDesign(currentDesign());
+    hideModal('designModal');
+    renderDesignPresets();
+    toast('Дизайн сохранён', 'ok');
+  } catch (err) {
+    toast(`Не удалось сохранить дизайн: ${err.message}`, 'err');
+  }
+}
+
 async function openToolsModal() {
   fillToolInputsFromSettings();
   renderToolGrid();
@@ -2221,6 +2475,9 @@ function wireEvents() {
     switchPanel('tests');
     if (state.tests.target) refreshTests();
   };
+  $('btnDesign').onclick = () => openDesignModal();
+  $('btnSaveDesign').onclick = () => saveDesignModal();
+  $('btnDesignReset').onclick = () => resetDesignDraft();
   $('btnTools').onclick = () => openToolsModal();
   $('statusTool').onclick = () => openToolsModal();
   $('btnHelp').onclick = () => showHelp();
@@ -2409,6 +2666,7 @@ async function boot() {
     $('workspacePath').textContent = state.tree.path || '';
     $('workspacePath').title = state.tree.path || '';
     document.title = `LabIDE ${data.appVersion || ''}`.trim();
+    applyDesign(currentDesign());
     setMode(state.settings.defaultAsmMode || 'cpp');
     renderTree();
     updateToolStatusUi();

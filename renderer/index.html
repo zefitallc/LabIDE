@@ -62,6 +62,10 @@
           <svg viewBox="0 0 24 24"><rect x="8.5" y="2.8" width="7" height="4.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="17" width="7" height="4.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="14.5" y="17" width="7" height="4.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v4.2M12 11.2H6v5.8M12 11.2h6v5.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Схема
         </button>
+        <button class="btn ghost" id="btnDesign" title="Дизайн приложения: цвета и оформление">
+          <svg viewBox="0 0 24 24"><path d="M12 3.2a8.8 8.8 0 100 17.6c1.3 0 2-1 2-2 0-1.2-.8-1.6-.8-2.4 0-.8.7-1.4 1.6-1.4h1.5c2.1 0 3.7-1.7 3.7-3.8C20 6.5 16.4 3.2 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.6" cy="11.4" r="1.1" fill="currentColor"/><circle cx="10" cy="7.6" r="1.1" fill="currentColor"/><circle cx="14.6" cy="7.8" r="1.1" fill="currentColor"/><circle cx="17.4" cy="10.8" r="1.1" fill="currentColor"/></svg>
+          Дизайн
+        </button>
         <button class="btn ghost" id="btnTools" title="Компиляторы и настройки">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           Инструменты
@@ -287,6 +291,32 @@
         <div class="grow"></div>
         <button class="btn ghost" data-close="toolsModal">Отмена</button>
         <button class="btn primary" id="btnSaveTools">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: дизайн приложения -->
+  <div class="modal-backdrop" id="designModal" hidden>
+    <div class="modal wide">
+      <div class="modal-head">
+        <div>
+          <h2>Дизайн приложения</h2>
+          <p class="muted">Выберите готовую палитру или настройте цвета вручную — изменения видны сразу.</p>
+        </div>
+        <button class="icon-btn" data-close="designModal" title="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="design-section-title">Готовые варианты</div>
+        <div class="design-presets" id="designPresets"></div>
+        <div class="design-section-title">Цвета</div>
+        <div class="design-grid" id="designGrid"></div>
+        <p class="modal-note">Цвета применяются к интерфейсу и редактору кода. Нажмите «Сохранить», чтобы оставить их после перезапуска.</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" id="btnDesignReset">Сбросить</button>
+        <div class="grow"></div>
+        <button class="btn ghost" data-close="designModal">Отмена</button>
+        <button class="btn primary" id="btnSaveDesign">Сохранить</button>
       </div>
     </div>
   </div>

@@ -264,6 +264,24 @@ function pointAtFraction(points, fraction) {  if (!points || points.length === 0
   return { ...points[points.length - 1] };
 }
 
+// Позиция точки на ломаной в долях от 0 до 1 — для перемещения подписи стрелки.
+function fractionOnPolyline(points, point) {
+  if (!points || points.length < 2) return 0.5;
+  const projected = projectOnPolyline(points, point);
+  let total = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    total += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+  }
+  if (!total) return 0.5;
+  let passed = 0;
+  for (let i = 1; i <= projected.index; i += 1) {
+    passed += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+  }
+  const from = points[projected.index];
+  passed += Math.hypot(projected.x - from.x, projected.y - from.y);
+  return passed / total;
+}
+
 export class DiagramEditor {
   constructor(host, options = {}) {
     this.host = host;
@@ -324,6 +342,15 @@ export class DiagramEditor {
     this.host.appendChild(this.svg);
     this._applyLayerOrder();
     this._applyView();
+  }
+
+  // Применение палитры из редактора дизайна: обновляем маркер стрелок и всю схему.
+  refreshDesign() {
+    const markerPath = this.defs && this.defs.querySelector('#labide-arrow path');
+    if (markerPath) markerPath.setAttribute('fill', DIAGRAM_COLORS.edge);
+    const monoPath = this.defs && this.defs.querySelector('#labide-arrow-mono path');
+    if (monoPath) monoPath.setAttribute('fill', MONO.stroke);
+    this.render();
   }
 
   _applyLayerOrder() {
@@ -411,6 +438,7 @@ export class DiagramEditor {
         from: String(e.from),
         to: String(e.to),
         label: String(e.label ?? ''),
+        labelT: Math.min(0.94, Math.max(0.06, Number.isFinite(Number(e.labelT)) ? Number(e.labelT) : 0.5)),
         fromSide: SIDES.includes(e.fromSide) ? e.fromSide : null,
         toSide: SIDES.includes(e.toSide) ? e.toSide : null,
         points: Array.isArray(e.points)
@@ -852,7 +880,7 @@ export class DiagramEditor {
     const a = map.get(edge.from);
     const b = map.get(edge.to);
     if (!a || !b) return null;
-    return pointAtFraction(this._displayRoute(edge, a, b), 0.5);
+    return pointAtFraction(this._displayRoute(edge, a, b), edge.labelT);
   }
 
   _edgeLabelElement(edge, map, interactive, monochrome) {
@@ -864,7 +892,7 @@ export class DiagramEditor {
     const g = svgEl('g', {
       class: 'edge-label',
       'data-edge-id': interactive ? edge.id : null,
-      style: interactive ? 'cursor:pointer' : null
+      style: interactive ? 'cursor:grab' : null
     });
     if (!monochrome) {
       g.appendChild(
@@ -1379,6 +1407,24 @@ export class DiagramEditor {
       this.svg.focus();
       return;
     }
+    const labelEl = target.closest && target.closest('.edge-label');
+    if (labelEl) {
+      e.preventDefault();
+      const edgeId = labelEl.getAttribute('data-edge-id');
+      this.selection = { type: 'edge', id: edgeId };
+      this._renderSelectionOnly();
+      this.onSelection(this.selection);
+      this.drag = {
+        type: 'label',
+        id: edgeId,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        recorded: false
+      };
+      this.svg.focus();
+      return;
+    }
     const edgeEl = target.closest && target.closest('[data-edge-id]');
     if (edgeEl) {
       this.selection = { type: 'edge', id: edgeEl.getAttribute('data-edge-id') };
@@ -1451,6 +1497,28 @@ export class DiagramEditor {
         edge.points[this.drag.index] = { x: round1(world.x), y: round1(world.y) };
         this._scheduleRender();
       }
+      return;
+    }
+    if (this.drag.type === 'label') {
+      const edge = this.graph.edges.find((ed) => ed.id === this.drag.id);
+      const map = this._nodeMap();
+      const a = edge && map.get(edge.from);
+      const b = edge && map.get(edge.to);
+      if (!edge || !a || !b) return;
+      if (!this.drag.recorded) {
+        if (Math.hypot(e.clientX - this.drag.startX, e.clientY - this.drag.startY) < 3) return;
+        this._record();
+        this.drag.recorded = true;
+        try {
+          this.svg.setPointerCapture(this.drag.pointerId);
+        } catch {
+          /* ignore */
+        }
+      }
+      const world = this._screenToWorld(e.clientX, e.clientY);
+      const fraction = fractionOnPolyline(this._displayRoute(edge, a, b), world);
+      edge.labelT = Math.min(0.94, Math.max(0.06, fraction));
+      this._scheduleRender();
       return;
     }
     const world = this._screenToWorld(e.clientX, e.clientY);
@@ -1554,6 +1622,7 @@ export class DiagramEditor {
           from: pending.nodeId,
           to: targetId,
           label: '',
+          labelT: 0.5,
           fromSide: pending.side,
           toSide
         };
@@ -1570,7 +1639,7 @@ export class DiagramEditor {
     }
     if (this.drag) {
       const recorded = this.drag.recorded;
-      const changed = this.drag.type === 'node' || this.drag.type === 'resize' || this.drag.type === 'waypoint';
+      const changed = this.drag.type === 'node' || this.drag.type === 'resize' || this.drag.type === 'waypoint' || this.drag.type === 'label';
       this.drag = null;
       if (changed && recorded) {
         this.render();

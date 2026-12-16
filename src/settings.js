@@ -36,6 +36,21 @@ function defaults() {
     defaultAsmMode: 'masm64',
     autoSave: true,
     fontSize: 14,
+    design: {
+      bg: '#080c12',
+      bgSoft: '#0d131c',
+      panel: '#111926',
+      panel2: '#0b1119',
+      panel3: '#16202f',
+      border: '#1e2a3b',
+      borderSoft: '#172231',
+      text: '#dbe5f2',
+      textDim: '#9aabc2',
+      muted: '#6f8098',
+      accent: '#4fd1c5',
+      accent2: '#7c9cff',
+      onAccent: '#06232a'
+    },
     lastFile: '',
     recent: []
   };

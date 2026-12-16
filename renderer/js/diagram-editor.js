@@ -284,6 +284,10 @@ export class DiagramEditor {
     this.drag = null;
     this.pending = null;
     this.editOverlay = null;
+    this.contextMenu = null;
+    this._menuOutside = (e) => {
+      if (this.contextMenu && !this.contextMenu.contains(e.target)) this._closeContextMenu();
+    };
     this._frame = 0;
     this._build();
     this._bind();
@@ -365,7 +369,7 @@ export class DiagramEditor {
     this.svg.addEventListener('pointercancel', (e) => this._onPointerUp(e));
     this.svg.addEventListener('dblclick', (e) => this._onDoubleClick(e));
     this.svg.addEventListener('wheel', (e) => this._onWheel(e), { passive: false });
-    this.svg.addEventListener('contextmenu', (e) => e.preventDefault());
+    this.svg.addEventListener('contextmenu', (e) => this._onContextMenu(e));
     this._keyHandler = (e) => this._onKeyDown(e);
     document.addEventListener('keydown', this._keyHandler);
   }
@@ -1260,6 +1264,7 @@ export class DiagramEditor {
 
   _onPointerDown(e) {
     if (!this._isActive()) return;
+    this._closeContextMenu();
     this._closeEditor(true);
     const target = e.target;
     const port = target.closest && target.closest('[data-port]');
@@ -1574,6 +1579,78 @@ export class DiagramEditor {
     }
   }
 
+  // Правая кнопка по стрелке: быстрые подписи «да» / «нет», свой текст и удаление.
+  _closeContextMenu() {
+    if (this.contextMenu) {
+      this.contextMenu.remove();
+      this.contextMenu = null;
+    }
+    document.removeEventListener('mousedown', this._menuOutside);
+  }
+
+  _onContextMenu(e) {
+    if (!this._isActive()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const edgeEl = e.target.closest && e.target.closest('[data-edge-id]');
+    if (!edgeEl) {
+      this._closeContextMenu();
+      return;
+    }
+    const edgeId = edgeEl.getAttribute('data-edge-id');
+    const edge = this.graph.edges.find((item) => item.id === edgeId);
+    if (!edge) return;
+    this._closeEditor(true);
+    this._closeContextMenu();
+    this.selection = { type: 'edge', id: edgeId };
+    this.render();
+    this.onSelection(this.selection);
+
+    const menu = document.createElement('div');
+    menu.className = 'context-menu diagram-context-menu';
+    const title = document.createElement('div');
+    title.className = 'diagram-menu-title';
+    title.textContent = 'Подпись стрелки';
+    menu.appendChild(title);
+    const addItem = (label, action, disabled) => {
+      const button = document.createElement('button');
+      button.textContent = label;
+      if (disabled) {
+        button.disabled = true;
+        button.style.opacity = '0.45';
+        button.style.cursor = 'default';
+      } else {
+        button.onclick = () => {
+          this._closeContextMenu();
+          action();
+        };
+      }
+      menu.appendChild(button);
+    };
+    addItem('да', () => this._setEdgeLabel(edgeId, 'да'));
+    addItem('нет', () => this._setEdgeLabel(edgeId, 'нет'));
+    addItem('Своя подпись…', () => this._startEdgeLabelEdit(edgeId));
+    addItem('Убрать подпись', () => this._setEdgeLabel(edgeId, ''), !edge.label);
+    menu.style.visibility = 'hidden';
+    document.body.appendChild(menu);
+    const x = Math.max(4, Math.min(e.clientX, window.innerWidth - menu.offsetWidth - 8));
+    const y = Math.max(4, Math.min(e.clientY, window.innerHeight - menu.offsetHeight - 8));
+    menu.style.left = `${x}px`;
+    menu.style.top = `${y}px`;
+    menu.style.visibility = '';
+    this.contextMenu = menu;
+    setTimeout(() => document.addEventListener('mousedown', this._menuOutside), 0);
+  }
+
+  _setEdgeLabel(edgeId, label) {
+    const edge = this.graph.edges.find((item) => item.id === edgeId);
+    if (!edge || edge.label === label) return;
+    this._record();
+    edge.label = label;
+    this.render();
+    this._emitChange();
+  }
+
   _onDoubleClick(e) {
     if (!this._isActive()) return;
     const waypoint = e.target.closest && e.target.closest('[data-waypoint-index]');
@@ -1619,6 +1696,13 @@ export class DiagramEditor {
 
   _onKeyDown(e) {
     if (!this._isActive()) return;
+    if (this.contextMenu) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        this._closeContextMenu();
+      }
+      return;
+    }
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     const mod = e.ctrlKey || e.metaKey;

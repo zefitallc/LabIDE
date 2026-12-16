@@ -639,6 +639,16 @@ kbd {
   background: rgba(79, 209, 197, 0.12);
   color: #bff7ef;
 }
+.diagram-context-menu { min-width: 190px; }
+.diagram-menu-title {
+  padding: 5px 10px 7px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
 .diagram-tool-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
 .diagram-hint { font-size: 11px; color: var(--muted); margin-left: 10px; }
 .diagram-stats { font-size: 11.5px; color: var(--muted); margin-left: 6px; }
